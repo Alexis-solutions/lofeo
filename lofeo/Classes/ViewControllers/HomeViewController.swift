@@ -20,6 +20,7 @@ class HomeViewController: BaseViewController, UICollectionViewDelegate, UICollec
     @IBOutlet weak var cardView: UIView!
 //    @IBOutlet weak var avtarProfile: UIButton!
     @IBOutlet weak var greetingLabel: UILabel!
+    @IBOutlet weak var checkInButton: UIButton!
     
     @IBOutlet weak var okButton: UIButton!
     @IBOutlet weak var name: UILabel!
@@ -27,6 +28,7 @@ class HomeViewController: BaseViewController, UICollectionViewDelegate, UICollec
     
     var members: [Member] = []
     var firstName: String = ""
+    var userName: String = ""
     
     var phoneNumber: String = ""
     let locationManager = CLLocationManager()
@@ -52,11 +54,34 @@ class HomeViewController: BaseViewController, UICollectionViewDelegate, UICollec
         locationManager.delegate = self
         locationManager.desiredAccuracy = kCLLocationAccuracyBest
         locationManager.requestWhenInUseAuthorization()
+        loadUserProfile()
         fetchUserData()
         
        }
     
-   
+    private func loadUserProfile() {
+
+        UserProfileManager.shared.fetchUserProfile { result in
+
+            switch result {
+
+            case .success(let profile):
+                
+                self.userName = profile.username ?? "unkown"
+
+                print("Username1: \(profile.username ?? "")")
+                print("Email2: \(profile.email ?? "")")
+                print("Phone: \(profile.userPhone ?? "")")
+                print("SOS Number: \(profile.sosPhone ?? "")")
+
+                print("Subscription: \(profile.subscriptionType ?? "")")
+
+            case .failure(let error):
+
+                print("Profile fetch failed: \(error.localizedDescription)")
+            }
+        }
+    }
     
     func getInitials(from name: String) -> String {
         let words = name
@@ -138,14 +163,6 @@ class HomeViewController: BaseViewController, UICollectionViewDelegate, UICollec
             navigationController?.pushViewController(vc, animated: true)
             
         } else if indexPath.item == members.count {
-//            print("Anita")
-//            let message = "You are Invited to download LOFEO app"
-//            let activityVC = UIActivityViewController(
-//                activityItems: [message],
-//                applicationActivities: nil
-//            )
-//            
-//            present(activityVC, animated: true)
             let vc = storyboard?.instantiateViewController(withIdentifier: "InviteViewController") as! InviteViewController
             navigationController?.pushViewController(vc, animated: true)
             
@@ -294,6 +311,10 @@ class HomeViewController: BaseViewController, UICollectionViewDelegate, UICollec
         }
     }
     
+    @IBAction func okButtonTapped(_ sender: Any) {
+        self.showAlert(title:"" ,message: "You're marked safe ✔")
+    }
+    
     func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
         
         guard let location = locations.last else { return }
@@ -315,7 +336,12 @@ class HomeViewController: BaseViewController, UICollectionViewDelegate, UICollec
         
         let data: [String: Any] = [
             "latitude": lat,
-            "longitude": lng
+            "longitude": lng,
+            "homeLatitude" : lat,
+            "homeLongitude" : lng,
+            "label" : userName,
+            "geofenceRadiusMeters" : "500 m"
+            
         ]
         
         ref.child("UserLoc").child(phoneNumber).updateChildValues(data) { error, _ in
@@ -324,7 +350,7 @@ class HomeViewController: BaseViewController, UICollectionViewDelegate, UICollec
                 print("❌ Error updating location: \(error.localizedDescription)")
             } else {
                 print("✅ Location updated successfully")
-                self.showAlert(title:"Success" ,message: "Location updated successfully")
+                self.showAlert(title:"Home location set" ,message: "Current location is now set as Home")
             }
         }
         

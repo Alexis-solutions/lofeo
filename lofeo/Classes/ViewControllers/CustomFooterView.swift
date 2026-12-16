@@ -73,7 +73,7 @@ class CustomFooterView: UIView {
 
         configureButton(homeButton, title: "Home", icon: "house")
         configureButton(circleButton, title: "Circle", icon: "person.2")
-        configureButton(servicesButton, title: "Services", icon: "globe")
+        configureButton(servicesButton, title: "Alerts", icon: "bell.fill")
         configureButton(settingsButton, title: "Settings", icon: "gear")
         
         homeButton.addTarget(self, action: #selector(homeTapped), for: .touchUpInside)

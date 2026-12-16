@@ -13,10 +13,6 @@ import ContactsUI
 
 class InviteViewController: BaseViewController, UICollectionViewDataSource, UICollectionViewDelegateFlowLayout, CNContactPickerDelegate,MFMessageComposeViewControllerDelegate, UISearchBarDelegate{
     
-    func messageComposeViewController(_ controller: MFMessageComposeViewController, didFinishWith result: MessageComposeResult) {
-    
-    }
-    
     
     @IBOutlet weak var phoneBtn: UIButton!
     @IBOutlet weak var watchBtn: UIButton!
@@ -24,22 +20,47 @@ class InviteViewController: BaseViewController, UICollectionViewDataSource, UICo
     @IBOutlet weak var watchView: UIView!
     @IBOutlet weak var inputWatchName: UITextField!
     @IBOutlet weak var inputWatchImei: UITextField!
+    @IBOutlet weak var sendInviteButton: UIButton!
     @IBOutlet weak var searchBar: UISearchBar!
     
     @IBOutlet weak var contactCollectionView: UICollectionView!
 
        private let contactStore = CNContactStore()
-       private var contacts: [Member] = []
+    var contacts: [Member] = []
     var filteredContacts: [Member] = []
+    var selectedContacts: [Member] = []
+    var isSearching = false
+    private var isRefreshingSession = false
+    var userPhone: String = ""
+    var userName: String = ""
        
     
     private var userRelationship = UserRelationships()
     
     override func viewDidLoad() {
         super.viewDidLoad()
+        
+        UserProfileManager.shared.fetchUserProfile { [weak self] result in
+
+                DispatchQueue.main.async {
+
+                    guard let self = self else { return }
+
+                    switch result {
+
+                    case .success(let profile):
+                        self.userPhone = profile.userPhone ?? ""
+                        self.userName = profile.username ?? ""
+
+                    case .failure(let error):
+                        print("Profile error: \(error.localizedDescription)")
+                    }
+                }
+            }
+        
         footer.isHidden = true
         searchBar.delegate = self
-        
+    
         phoneBtn.backgroundColor = .white
         watchBtn.backgroundColor = .clear
          phoneView.isHidden = false
@@ -54,6 +75,8 @@ class InviteViewController: BaseViewController, UICollectionViewDataSource, UICo
         
         contactCollectionView.dataSource = self
         contactCollectionView.delegate = self
+        
+        
         
         checkContactPermission()
         
@@ -103,46 +126,101 @@ class InviteViewController: BaseViewController, UICollectionViewDataSource, UICo
     func collectionView(_ collectionView: UICollectionView, numberOfItemsInSection section: Int) -> Int {
         return filteredContacts.count
     }
+    
+    func collectionView(
+        _ collectionView: UICollectionView,
+        cellForItemAt indexPath: IndexPath
+    ) -> UICollectionViewCell {
 
-     func collectionView(
-            _ collectionView: UICollectionView,
-            cellForItemAt indexPath: IndexPath
-        ) -> UICollectionViewCell {
-//
-           let member = filteredContacts[indexPath.item]
+        let member = filteredContacts[indexPath.item]
 
-            hideLoader()
-            
-            let cell = collectionView.dequeueReusableCell(withReuseIdentifier: "ContactCell", for: indexPath) as! ContactCell
-            
-            cell.backgroundColor = .white
-               cell.contentView.backgroundColor = .white
-            cell.layer.cornerRadius = 20
-            cell.layer.masksToBounds = true
-            
-            cell.nameLabel.text = member.name
-            cell.phoneLabel.text = member.phone
-             cell.checkButton.setImage(UIImage(systemName: "square"), for: .normal)
-              cell.checkButton.setImage(UIImage(systemName: "checkmark.square.fill"), for: .selected)
-              cell.checkButton.tintColor = .deepForest
-            
-            cell.checkButton.tag = indexPath.row
-//            cell1.checkButton.addTarget(self, action: #selector(checkTapped(_:)), for: .touchUpInside)
-//            let isSelected = selectedContacts.contains(where: {
-//                normalizePhone($0.phone) == normalizePhone(contact.phone)
-//            })
-//
-//            cell1.checkButton.isSelected = isSelected
-            
-            return cell
-            
-        }
+        let cell = collectionView.dequeueReusableCell(
+            withReuseIdentifier: "ContactCell",
+            for: indexPath
+        ) as! ContactCell
+
+        cell.backgroundColor = .white
+        cell.contentView.backgroundColor = .white
+        cell.layer.cornerRadius = 20
+        cell.layer.masksToBounds = true
+
+        cell.nameLabel.text = member.name
+        cell.phoneLabel.text = member.phone
+
+        cell.checkButton.setImage(
+            UIImage(systemName: "square"),
+            for: .normal
+        )
+
+        cell.checkButton.setImage(
+            UIImage(systemName: "checkmark.square.fill"),
+            for: .selected
+        )
+        cell.checkButton.tintColor = .deepForest
+        
+        
+        let isSelected = selectedContacts.contains {
+                normalizePhone($0.phone) == normalizePhone(member.phone)
+            }
+
+            cell.checkButton.isSelected = isSelected
+            cell.checkButton.tag = indexPath.item
+
+            cell.checkButton.removeTarget(
+                self,
+                action: #selector(checkTapped(_:)),
+                for: .touchUpInside
+            )
+
+            cell.checkButton.addTarget(
+                self,
+                action: #selector(checkTapped(_:)),
+                for: .touchUpInside
+            )
+        
+
+        return cell
+    }
     
     func collectionView(_ collectionView: UICollectionView,
                         layout collectionViewLayout: UICollectionViewLayout,
                         minimumLineSpacingForSectionAt section: Int) -> CGFloat {
         
         return 20
+    }
+    
+    private func normalizePhone(_ phone: String) -> String {
+        return phone.filter { $0.isNumber }
+    }
+    
+    @objc private func checkTapped(_ sender: UIButton) {
+
+        let index = sender.tag
+
+        guard index < filteredContacts.count else { return }
+
+        let member = filteredContacts[index]
+
+        let phone = normalizePhone(member.phone)
+
+        if let selectedIndex = selectedContacts.firstIndex(where: {
+            normalizePhone($0.phone) == phone
+        }) {
+
+            // Unselect contact
+            selectedContacts.remove(at: selectedIndex)
+
+        } else {
+
+            // Select contact
+            selectedContacts.append(member)
+        }
+
+        contactCollectionView.reloadItems(
+            at: [IndexPath(item: index, section: 0)]
+        )
+
+        print("Selected contacts: \(selectedContacts.count)")
     }
     
     
@@ -161,6 +239,216 @@ class InviteViewController: BaseViewController, UICollectionViewDataSource, UICo
             phoneBtn.backgroundColor = .clear
     }
     
+    private func requestSMSPermissionIfNeeded() {
+
+        guard MFMessageComposeViewController.canSendText() else {
+            showAlert(
+                title: "SMS Unavailable",
+                message: "This device cannot send SMS messages."
+            )
+            return
+        }
+
+        inviteSelectedContacts()
+    }
+    
+    func messageComposeViewController(
+        _ controller: MFMessageComposeViewController,
+        didFinishWith result: MessageComposeResult
+    ) {
+
+        controller.dismiss(animated: true) { [weak self] in
+
+            guard let self = self else { return }
+
+            switch result {
+
+            case .sent:
+
+                print("Invitation SMS submitted successfully")
+
+                self.pushInviteUpdates()
+
+            case .cancelled:
+
+                print("Invitation cancelled")
+
+            case .failed:
+
+                self.showAlert(
+                    title: "SMS Failed",
+                    message: "Unable to send invitation."
+                )
+
+            @unknown default:
+                break
+            }
+        }
+    }
+    
+    private func pushInviteUpdates() {
+
+        guard !selectedContacts.isEmpty else {
+            showAlert(
+                title: "No Contacts",
+                message: "No contacts selected."
+            )
+            return
+        }
+
+        let ownerPhone = userPhone.trimmingCharacters(
+            in: .whitespacesAndNewlines
+        )
+
+        guard !ownerPhone.isEmpty else {
+            showAlert(
+                title: "Profile Missing",
+                message: "User phone number is missing."
+            )
+            return
+        }
+
+        let ref = Database.database().reference()
+
+        var firebaseUpdates: [String: Any] = [:]
+
+        let timestamp = Int(Date().timeIntervalSince1970 * 1000)
+
+        var addedCount = 0
+
+        for contact in selectedContacts {
+
+            // Normalize recipient phone
+            let recipientPhone = firebasePhoneKey(contact.phone)
+
+            guard !recipientPhone.isEmpty else {
+                continue
+            }
+
+            // Generate Firebase recipient key
+            let recipientKey = CircleMemberKeys.phoneKey(recipientPhone)
+
+            // Create invitation information
+            let inviteInfo: [String: Any] = [
+                "comName": contact.name,
+                "comPhoneNumber": recipientPhone,
+                "comInviteStatus": "pending"
+            ]
+
+            // Save relationship
+            let relationshipPath =
+                "UserRelationships/\(ownerPhone)/TheyWatchMe/\(recipientKey)"
+
+            firebaseUpdates[relationshipPath] = inviteInfo
+
+            // Create notification
+            let notificationID = UUID().uuidString
+
+            let notification: [String: Any] = [
+                "id": notificationID,
+                "title": userName.isEmpty ? "WatchMe Request" : userName,
+                "message": "Invited you to watch me",
+                "timestamp": timestamp,
+                "type": "REQUEST",
+                "isInvite": true,
+                "senderPhone": ownerPhone
+            ]
+
+            // Save notification
+            let alertPath = "alertsDB/\(recipientPhone)/\(notificationID)"
+
+            firebaseUpdates[alertPath] = notification
+
+            addedCount += 1
+        }
+
+        guard addedCount > 0 else {
+            showAlert(
+                title: "No Invites",
+                message: "No valid phone numbers found."
+            )
+            return
+        }
+
+        // Update Firebase
+        ref.updateChildValues(firebaseUpdates) { error, _ in
+
+            DispatchQueue.main.async {
+
+                if let error = error {
+
+                    print("Firebase invitation error: \(error.localizedDescription)")
+
+                    self.showAlert(
+                        title: "Invitation Error",
+                        message: error.localizedDescription
+                    )
+
+                } else {
+
+                    print("Invitations saved successfully")
+
+                    self.showAlert(
+                        title: "Success",
+                        message: "\(addedCount) invitation(s) saved successfully."
+                    )
+
+                    self.selectedContacts.removeAll()
+                    self.contactCollectionView.reloadData()
+
+                    self.sendInviteButton.isEnabled = true
+                }
+            }
+        }
+    }
+    
+    private func firebasePhoneKey(_ phone: String) -> String {
+        return phone.filter { $0.isNumber }
+    }
+    
+    private func inviteSelectedContacts() {
+
+        // 1. Check selected contacts
+        guard !selectedContacts.isEmpty else {
+            showAlert(
+                title: "No Contacts Selected",
+                message: "Select at least one contact to invite."
+            )
+            return
+        }
+
+        // 2. Check logged-in user's phone number
+        withUserPhoneLoaded { [weak self] in
+
+            guard let self = self else { return }
+
+            // 3. Check SMS availability
+            guard MFMessageComposeViewController.canSendText() else {
+                self.showAlert(
+                    title: "SMS Unavailable",
+                    message: "This device cannot send SMS."
+                )
+                return
+            }
+
+            // 4. Prepare recipients
+            let recipients = self.selectedContacts.map {
+                $0.phone
+            }
+
+            // 5. Open Messages composer
+            let composer = MFMessageComposeViewController()
+
+            composer.messageComposeDelegate = self
+            composer.recipients = recipients
+
+            composer.body = """
+            Hi, I have invited you to join my safety circle on Lofeo.
+            """
+
+            self.present(composer, animated: true)
+        }
+    }
     
     
     @IBAction private func addWatchMember() {
@@ -338,6 +626,70 @@ class InviteViewController: BaseViewController, UICollectionViewDataSource, UICo
         }
     }
     
+    
+    private func withUserPhoneLoaded(
+        action: @escaping () -> Void
+    ) {
+
+        // Check whether phone number is already available
+        if !userPhone.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            action()
+            return
+        }
+
+        // Prevent multiple profile requests
+        if isRefreshingSession {
+            showAlert(
+                title: "Loading Profile",
+                message: "Please try again."
+            )
+            return
+        }
+
+        isRefreshingSession = true
+        sendInviteButton.isEnabled = false
+
+        UserProfileManager.shared.fetchUserProfile { [weak self] result in
+
+            guard let self = self else { return }
+
+            DispatchQueue.main.async {
+
+                self.isRefreshingSession = false
+                self.sendInviteButton.isEnabled = true
+
+                switch result {
+
+                case .success(let profile):
+
+                    let phone = profile.userPhone?
+                        .trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+
+                    guard !phone.isEmpty else {
+                        self.showAlert(
+                            title: "Profile Missing",
+                            message: "Please sign out and sign in again."
+                        )
+                        return
+                    }
+
+                    self.userPhone = phone
+
+                    // Execute requested action
+                    action()
+
+                case .failure(let error):
+
+                    self.showAlert(
+                        title: "Profile Error",
+                        message: error.localizedDescription
+                    )
+                }
+            }
+        }
+    }
+    
+    
     private func checkContactPermission() {
             switch CNContactStore.authorizationStatus(for: .contacts) {
 
@@ -370,64 +722,65 @@ class InviteViewController: BaseViewController, UICollectionViewDataSource, UICo
         }
 
        
+    
     private func fetchContacts() {
         showLoader()
+
         DispatchQueue.global(qos: .userInitiated).async {
+
             let keysToFetch: [CNKeyDescriptor] = [
-                CNContactFormatter.descriptorForRequiredKeys(
-                    for: .fullName
-                ),
+                CNContactFormatter.descriptorForRequiredKeys(for: .fullName),
                 CNContactPhoneNumbersKey as CNKeyDescriptor,
                 CNContactIdentifierKey as CNKeyDescriptor
             ]
 
-            let request = CNContactFetchRequest(
-                keysToFetch: keysToFetch
-            )
+            let request = CNContactFetchRequest(keysToFetch: keysToFetch)
 
             var fetchedMembers: [Member] = []
 
             do {
-                try self.contactStore.enumerateContacts(
-                    with: request
-                ) { contact, _ in
+                try self.contactStore.enumerateContacts(with: request) {
+                    contact, _ in
 
                     let name = CNContactFormatter.string(
                         from: contact,
                         style: .fullName
                     ) ?? "Unknown"
 
-                    if contact.phoneNumbers.isEmpty {
+                    for phoneNumber in contact.phoneNumbers {
                         fetchedMembers.append(
-                            Member(name: name, phone: "1111111111")
-                        )
-                    } else {
-                        for phoneNumber in contact.phoneNumbers {
-                            fetchedMembers.append(
-                                Member(
-                                    name: name,
-                                    phone: phoneNumber.value.stringValue
-                                )
+                            Member(
+                                name: name,
+                                phone: phoneNumber.value.stringValue
                             )
-                        }
+                        )
                     }
                 }
 
                 DispatchQueue.main.async {
+
+                    // Main contact list
                     self.contacts = fetchedMembers
+
+                    // Initially display ALL contacts
+                    self.filteredContacts = fetchedMembers
+
                     self.contactCollectionView.reloadData()
+
+                    self.hideLoader()
                 }
 
             } catch {
                 DispatchQueue.main.async {
+                    self.hideLoader()
                     self.showAlert(
-                        title: "No", message: "Unable to load contacts: \(error.localizedDescription)"
+                        title: "Error",
+                        message: "Unable to load contacts: \(error.localizedDescription)"
                     )
                 }
             }
         }
     }
-
     
     private func completeRelationshipChange(
         message: String,
@@ -557,22 +910,49 @@ class InviteViewController: BaseViewController, UICollectionViewDataSource, UICo
         }
     }
     
+    @IBAction func inviteButtonTapped(_ sender: UIButton) {
+
+//        if selectedContacts.isEmpty {
+//            showAlert(
+//                title: "No Contacts Selected",
+//                message: "Please select at least one contact."
+//            )
+//            return
+//        }
+//
+//        for contact in selectedContacts {
+//            print("Name: \(contact.name)")
+//            print("Phone: \(contact.phone)")
+//        }
+
+        withUserPhoneLoaded {
+
+            self.requestSMSPermissionIfNeeded()
+
+           }
+        // Continue with your next screen or Firebase operation
+    }
+    
+    
     @IBAction func Backbtn(_ sender: Any) {
         navigationController?.popViewController(animated: true)
     }
     
-    func searchBar(_ searchBar: UISearchBar,
-                       textDidChange searchText: String) {
+    func searchBar(
+        _ searchBar: UISearchBar,
+        textDidChange searchText: String
+    ) {
 
-            if searchText.isEmpty {
-                filteredContacts = contacts
-            } else {
-                filteredContacts = contacts.filter {
-                    $0.phone.localizedCaseInsensitiveContains(searchText)
-                }
+        if searchText.isEmpty {
+            filteredContacts = contacts
+        } else {
+            filteredContacts = contacts.filter {
+                $0.name.localizedCaseInsensitiveContains(searchText) ||
+                $0.phone.localizedCaseInsensitiveContains(searchText)
             }
-
-            contactCollectionView.reloadData()
         }
+
+        contactCollectionView.reloadData()
+    }
     
 }

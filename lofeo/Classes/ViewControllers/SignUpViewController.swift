@@ -126,7 +126,7 @@ class SignUpViewController: UIViewController , UITextViewDelegate, CLLocationMan
             let linkRange = (fullText as NSString).range(of: "Terms & Conditions")
 
             attributedString.addAttribute(.link,
-                                          value: "https://chatgpt.com/c/69ba3cb2-14bc-8320-900c-1bdd04d3e8bc",
+                                          value: "https://alexis-solutions.io/",
                                           range: linkRange)
 
            

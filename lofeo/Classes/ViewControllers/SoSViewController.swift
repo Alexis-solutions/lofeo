@@ -5,13 +5,15 @@
 //  Created by Anita Barman Lalani on 12/03/26.
 //
 import UIKit
+import FirebaseDatabase
+import FirebaseAuth
 
 class SoSViewController: BaseViewController {
 
 
     @IBOutlet weak var timerLabel: UILabel!
     @IBOutlet weak var callNowButton: UIButton!
- 
+    var sosNumber = ""
     
     
     var seconds = 10
@@ -19,12 +21,27 @@ class SoSViewController: BaseViewController {
     
     override func viewDidLoad() {
         super.viewDidLoad()
-    
+        fetchSOSNumber()
 //    stackView.setCustomSpacing(60, after: timerLabel)
        
 //        startCountdown()
         callNowButton.layer.cornerRadius = callNowButton.frame.height / 2
         callNowButton.clipsToBounds = true
+        
+        UserProfileManager.shared.fetchUserProfile { result in
+
+            switch result {
+
+            case .success(let profile):
+
+                self.sosNumber = profile.sosPhone
+
+            case .failure(let error):
+
+                print("Error: \(error.localizedDescription)")
+            }
+        }
+        
 
         
     }
@@ -45,7 +62,7 @@ class SoSViewController: BaseViewController {
       
     
     func callSOS() {
-        let sosNumber = +919342225968
+      
         guard let url = URL(string: "tel://\(sosNumber)") else { return }
             
             if UIApplication.shared.canOpenURL(url) {
@@ -72,5 +89,37 @@ class SoSViewController: BaseViewController {
                 }
             }
         }
+    
+    func fetchSOSNumber() {
+
+        guard let email = Auth.auth().currentUser?.email else {
+            print("User email not found")
+            return
+        }
+
+        let dbEmail = email.replacingOccurrences(
+            of: ".",
+            with: "*"
+        )
+
+        let ref = Database.database().reference()
+            .child("UserDB")
+            .child(dbEmail)
+
+        ref.child("sos_phone").observeSingleEvent(
+            of: .value
+        ) { snapshot in
+
+            if let sosNumber = snapshot.value as? String {
+                print("SOS Number: \(sosNumber)")
+
+                // Assign to your label or variable
+                // self.sosNumberLabel.text = sosNumber
+
+            } else {
+                print("SOS number not found")
+            }
+        }
+    }
     
 }

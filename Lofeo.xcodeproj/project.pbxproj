@@ -11,19 +11,19 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
-		08FFC704306A51220069A189 /* lofeo.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = lofeo.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		08FFC704306A51220069A189 /* Lofeo.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Lofeo.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		92737C98B4F0A0ACA3F08923 /* Pods-lofeo.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-lofeo.debug.xcconfig"; path = "Target Support Files/Pods-lofeo/Pods-lofeo.debug.xcconfig"; sourceTree = "<group>"; };
 		AACDC416A02698C45AED4E23 /* Pods-lofeo.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-lofeo.release.xcconfig"; path = "Target Support Files/Pods-lofeo/Pods-lofeo.release.xcconfig"; sourceTree = "<group>"; };
 		BED50E03CD47C5C15926B70D /* Pods_lofeo.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_lofeo.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
-		08FFC716306A51230069A189 /* Exceptions for "lofeo" folder in "lofeo" target */ = {
+		08FFC716306A51230069A189 /* Exceptions for "lofeo" folder in "Lofeo" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				Info.plist,
 			);
-			target = 08FFC703306A51220069A189 /* lofeo */;
+			target = 08FFC703306A51220069A189 /* Lofeo */;
 		};
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
@@ -31,7 +31,7 @@
 		08FFC706306A51220069A189 /* lofeo */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
-				08FFC716306A51230069A189 /* Exceptions for "lofeo" folder in "lofeo" target */,
+				08FFC716306A51230069A189 /* Exceptions for "lofeo" folder in "Lofeo" target */,
 			);
 			path = lofeo;
 			sourceTree = "<group>";
@@ -63,7 +63,7 @@
 		08FFC705306A51220069A189 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				08FFC704306A51220069A189 /* lofeo.app */,
+				08FFC704306A51220069A189 /* Lofeo.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -88,9 +88,9 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		08FFC703306A51220069A189 /* lofeo */ = {
+		08FFC703306A51220069A189 /* Lofeo */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 08FFC717306A51230069A189 /* Build configuration list for PBXNativeTarget "lofeo" */;
+			buildConfigurationList = 08FFC717306A51230069A189 /* Build configuration list for PBXNativeTarget "Lofeo" */;
 			buildPhases = (
 				133C7CE4CCC514065D3004FB /* [CP] Check Pods Manifest.lock */,
 				08FFC700306A51220069A189 /* Sources */,
@@ -105,9 +105,9 @@
 			fileSystemSynchronizedGroups = (
 				08FFC706306A51220069A189 /* lofeo */,
 			);
-			name = lofeo;
+			name = Lofeo;
 			productName = lofeo;
-			productReference = 08FFC704306A51220069A189 /* lofeo.app */;
+			productReference = 08FFC704306A51220069A189 /* Lofeo.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
@@ -125,7 +125,7 @@
 					};
 				};
 			};
-			buildConfigurationList = 08FFC6FF306A51220069A189 /* Build configuration list for PBXProject "lofeo" */;
+			buildConfigurationList = 08FFC6FF306A51220069A189 /* Build configuration list for PBXProject "Lofeo" */;
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
 			knownRegions = (
@@ -139,7 +139,7 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				08FFC703306A51220069A189 /* lofeo */,
+				08FFC703306A51220069A189 /* Lofeo */,
 			);
 		};
 /* End PBXProject section */
@@ -223,6 +223,9 @@
 				DEVELOPMENT_TEAM = BK4AHA4DPY;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = lofeo/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Lofeo;
+				INFOPLIST_KEY_NSContactsUsageDescription = "";
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "";
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen;
 				INFOPLIST_KEY_UIMainStoryboardFile = Main;
@@ -257,6 +260,9 @@
 				DEVELOPMENT_TEAM = BK4AHA4DPY;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = lofeo/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Lofeo;
+				INFOPLIST_KEY_NSContactsUsageDescription = "";
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "";
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen;
 				INFOPLIST_KEY_UIMainStoryboardFile = Main;
@@ -403,7 +409,7 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		08FFC6FF306A51220069A189 /* Build configuration list for PBXProject "lofeo" */ = {
+		08FFC6FF306A51220069A189 /* Build configuration list for PBXProject "Lofeo" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				08FFC71A306A51230069A189 /* Debug */,
@@ -412,7 +418,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		08FFC717306A51230069A189 /* Build configuration list for PBXNativeTarget "lofeo" */ = {
+		08FFC717306A51230069A189 /* Build configuration list for PBXNativeTarget "Lofeo" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				08FFC718306A51230069A189 /* Debug */,

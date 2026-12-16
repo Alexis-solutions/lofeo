@@ -42,7 +42,7 @@ class BaseViewController: UIViewController , CustomFooterViewDelegate {
        }
 
        func didTapServices() {
-           let vc = storyboard?.instantiateViewController(withIdentifier: "ServicesViewController") as! ServicesViewController
+           let vc = storyboard?.instantiateViewController(withIdentifier: "NotificationViewController") as! NotificationViewController
            navigationController?.pushViewController(vc, animated: true)
        }
 
