@@ -42,10 +42,7 @@ class CircleViewController: BaseViewController , UICollectionViewDataSource, UIC
                switch result {
 
                case .success(let profile):
-                   
-                  
-
-               
+                   self.showLoader()
                    self.ownerPhone = profile.userPhone ?? ""
                    self.fetchWatchingMembers()
 
@@ -97,6 +94,8 @@ class CircleViewController: BaseViewController , UICollectionViewDataSource, UIC
             _ collectionView: UICollectionView,
             cellForItemAt indexPath: IndexPath
         ) -> UICollectionViewCell {
+            
+            hideLoader()
 
             let cell = collectionView.dequeueReusableCell(
                 withReuseIdentifier: "IAmWatchingMemberCell",
@@ -139,6 +138,24 @@ class CircleViewController: BaseViewController , UICollectionViewDataSource, UIC
             return cell
         }
 
+    
+    func collectionView(
+        _ collectionView: UICollectionView,
+        didSelectItemAt indexPath: IndexPath
+    ) {
+
+        let member = watchingMembers[indexPath.item]
+
+        let storyboard = UIStoryboard(name: "Main", bundle: nil)
+
+        let vc = storyboard.instantiateViewController(
+            withIdentifier: "MemberDetailsViewController"
+        ) as! MemberDetailsViewController
+
+        vc.member = member
+
+        navigationController?.pushViewController(vc, animated: true)
+    }
     
     func collectionView(_ collectionView: UICollectionView,
                         layout collectionViewLayout: UICollectionViewLayout,
@@ -247,18 +264,7 @@ class CircleViewController: BaseViewController , UICollectionViewDataSource, UIC
 
     
     func fetchWatchingMembers() {
-
-//        guard let ownerPhone = UserDefaults.standard.string(forKey: "userPhone") else {
-//            print("User phone not found")
-//            return
-//        }
-      
-    
-        
-       
-        
-        
-        let phone = ownerPhone.trimmingCharacters(in: .whitespacesAndNewlines)
+         let phone = ownerPhone.trimmingCharacters(in: .whitespacesAndNewlines)
 
            guard !phone.isEmpty else {
                print("ERROR: Owner phone is empty")

@@ -13,11 +13,21 @@ class SettingsViewController: BaseViewController,CLLocationManagerDelegate {
     @IBOutlet weak var durationButton: UIButton!
     @IBOutlet weak var selectButton: UIButton!
     @IBOutlet weak var locationSwitch: UISwitch!
+    @IBOutlet weak var personalInfoLabel: UILabel!
     let locationManager = CLLocationManager()
     
     @IBOutlet weak var signOutButton: UIButton!
     override func viewDidLoad() {
         super.viewDidLoad()
+        
+        personalInfoLabel.isUserInteractionEnabled = true
+        
+        let tapGesture = UITapGestureRecognizer(
+                target: self,
+                action: #selector(personalInfoTapped)
+            )
+
+            personalInfoLabel.addGestureRecognizer(tapGesture)
         
 
 //        selectButton.layer.borderWidth = 1
@@ -34,6 +44,8 @@ class SettingsViewController: BaseViewController,CLLocationManagerDelegate {
        // updateSwitchState()
     }
     
+    
+    
     @IBAction func locationSwitchChanged(_ sender: UISwitch) {
         
         if sender.isOn {
@@ -42,6 +54,20 @@ class SettingsViewController: BaseViewController,CLLocationManagerDelegate {
             print("User turned OFF")
         }
     }
+    
+    
+    @objc func personalInfoTapped() {
+        print("User turned OFFdd")
+
+        let storyboard = UIStoryboard(name: "Main", bundle: nil)
+
+        let vc = storyboard.instantiateViewController(
+            withIdentifier: "PersonalInfoViewController"
+        )
+
+        navigationController?.pushViewController(vc, animated: true)
+    }
+    
     
     func checkLocationPermission() {
         
